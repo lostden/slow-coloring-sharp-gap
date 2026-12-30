@@ -1,0 +1,33 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Crest.Density",
+  "theorem_names": [
+    "Crest.exists_score",
+    "Crest.recurrence",
+    "Crest.model_value",
+    "Crest.Bip.exact",
+    "Crest.opening",
+    "Crest.bid",
+    "Crest.big_gain",
+    "Crest.small_gain",
+    "Crest.balance",
+    "Crest.peak",
+    "Crest.bipartite_max",
+    "Crest.peak_even",
+    "Crest.terrace",
+    "Crest.square",
+    "Crest.sharp_limit",
+    "Crest.isolated_iff",
+    "Crest.count_identity",
+    "Crest.unique_limit",
+    "Crest.all_tied",
+    "Crest.exception_bound",
+    "Crest.tie_density"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

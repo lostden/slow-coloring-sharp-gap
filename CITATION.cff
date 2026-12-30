@@ -1,0 +1,12 @@
+cff-version: 1.2.0
+message: "Cite this version of the project. Manas Agarwal directed the project. OpenAI Codex developed the mathematics and wrote the proof files and manuscript."
+title: "The sharp gap and maximizing splits in bipartite slow coloring"
+type: software
+authors:
+  - family-names: "Agarwal"
+    given-names: "Manas"
+    orcid: "https://orcid.org/0009-0008-1841-3619"
+version: "1.0.0"
+repository-code: "https://github.com/lostden/slow-coloring-sharp-gap"
+license: "Apache-2.0"
+abstract: "Sharp asymptotics and maximizing splits for the slow-coloring game on bipartite graphs. The cube of the balanced gap is asymptotic to n (ln n)^2 / 3. Includes the paper, its Lean proofs and a finite check program."

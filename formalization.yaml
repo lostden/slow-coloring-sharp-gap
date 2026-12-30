@@ -1,0 +1,113 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "The sharp gap and maximizing splits in bipartite slow coloring"
+  description: >-
+    The balanced complete bipartite graph maximizes the score of the
+    slow-coloring game on bipartite graphs of a fixed order. The deficit
+    on two equal parts counts the smaller even orders admitting a unique
+    maximizing split into two part sizes. We prove the exact leading
+    constant for both the deficit and this counting function.
+  authors: ["Manas Agarwal"]
+  license: "Apache-2.0"
+  responsible_maintainers: ["Manas Agarwal"]
+
+classification:
+  arxiv: ["math.CO"]
+  msc2020: ["05C57", "05C15", "05C35"]
+
+sources:
+  - title: "The sharp gap and maximizing splits in bipartite slow coloring"
+    authors: ["Manas Agarwal"]
+    type: paper
+    id: "https://github.com/lostden/slow-coloring-sharp-gap/blob/main/paper/Crest.tex"
+    location: "Theorems 1 and 2, Lemmas 3 and 4, Corollary 5, and Sections 2 to 5"
+    relationship: formalizes
+    note: "The director and Codex are credited separately under automation."
+  - title: "The order of the gap in balanced bipartite slow coloring"
+    authors: ["Manas Agarwal"]
+    type: paper
+    id: "https://github.com/lostden/slow-coloring-gap/releases/tag/v1.0.0"
+    location: "Section 7 and the game library in Gap.Game, Gap.Value, Gap.Join and Gap.Opening"
+    relationship: adapts
+    note: "The earlier preprint poses the limit question. Its initial game library is adapted under Apache 2.0."
+  - title: "Online sum-paintability: The slow-coloring game"
+    authors: ["Thomas Mahoney", "Gregory J. Puleo", "Douglas B. West"]
+    type: paper
+    id: "https://doi.org/10.1016/j.disc.2018.01.001"
+    location: "Section 5 of the authors' manuscript"
+    relationship: background
+
+status:
+  scope: >-
+    All twenty-one targets are proved. The comparison functions and
+    intermediate inequalities are in the proof library. The historical
+    discussion, numerical observations, figure and Python checks are
+    outside the theorem statements.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+
+automation:
+  methods:
+    - method: "agent"
+      models: ["GPT-6"]
+      framework: "OpenAI Codex"
+      prompting_notes: >-
+        The director requested new mathematical research, verified proofs,
+        manuscripts and dissemination. Codex selected the questions.
+      tool_setup: >-
+        Literature searches, exact dynamic programs in Python, Lean 4,
+        Mathlib, Lake, local kernel replay and LaTeX.
+  notes: >-
+    Manas Agarwal directed the research. OpenAI Codex developed the
+    mathematical arguments, wrote the code and formal proofs and drafted
+    the paper. Challenge.lean contains twenty-one intentional statement
+    placeholders outside the solution.
+
+fidelity:
+  divergences: >-
+    The game uses a finite set of vertices on any symmetric loopless
+    graph. Win records excess above a charge per vertex. The definition
+    of score selects the unique total satisfying Exact on a canonical
+    pair of intervals. The deficit and logarithms are real numbers.
+    Each asymptotic equivalent is formalized as a limit of the cube
+    divided by n times the square of the natural logarithm. Uniqueness
+    concerns only the split into two sizes and includes the empty graph.
+    The finite exception count indexes half-orders starting at B. The
+    Lean proof of the scale estimates uses elementary differences.
+
+review:
+  status: "self-assessed"
+  reviewers: []
+  notes: >-
+    Codex checked statement alignment, axioms, kernel replay and small
+    cases. No independent human assessment is claimed.
+
+alignment:
+  namespace: "Crest"
+  statements:
+    - {source: "Existence and uniqueness of the game value", lean: "Crest.exists_score", module: "Crest.Value", status: "proved"}
+    - {source: "Max-min recursion for total score", lean: "Crest.recurrence", module: "Crest.Value", status: "proved"}
+    - {source: "The two-size function is the score on the corresponding vertex set", lean: "Crest.model_value", module: "Crest.Model", status: "proved"}
+    - {source: "Invariance under the choice of complete bipartite graph", lean: "Crest.Bip.exact", module: "Crest.Score", status: "proved"}
+    - {source: "Both replies to an optimal opening", lean: "Crest.opening", module: "Crest.Score", status: "proved"}
+    - {source: "Sufficiency of the two inequalities for a mark", lean: "Crest.bid", module: "Crest.Score", status: "proved"}
+    - {source: "An upper bound on the marginal gain on the larger side", lean: "Crest.big_gain", module: "Crest.Balance", status: "proved"}
+    - {source: "A lower bound on the marginal gain on the smaller side", lean: "Crest.small_gain", module: "Crest.Balance", status: "proved"}
+    - {source: "Moving a vertex toward the balanced split", lean: "Crest.balance", module: "Crest.Balance", status: "proved"}
+    - {source: "A maximizing complete bipartite split", lean: "Crest.peak", module: "Crest.Extremal", status: "proved"}
+    - {source: "Maximum over all bipartite graphs of a given order", lean: "Crest.bipartite_max", module: "Crest.Extremal", status: "proved"}
+    - {source: "The two-point increment at an even order", lean: "Crest.peak_even", module: "Crest.Extremal", status: "proved"}
+    - {source: "Propagation to the edge of a plateau", lean: "Crest.terrace", module: "Crest.Terraces", status: "proved"}
+    - {source: "Lower estimate from the imbalance", lean: "Crest.square", module: "Crest.Terraces", status: "proved"}
+    - {source: "The exact asymptotic constant in cubed form", lean: "Crest.sharp_limit", module: "Crest.Constant", status: "proved"}
+    - {source: "Uniqueness of the even split if and only if the deficit jumps", lean: "Crest.isolated_iff", module: "Crest.Jumps", status: "proved"}
+    - {source: "Exact number of unique maximizing splits", lean: "Crest.count_identity", module: "Crest.Unique", status: "proved"}
+    - {source: "Asymptotic frequency of unique maximizing splits", lean: "Crest.unique_limit", module: "Crest.Unique", status: "proved"}
+    - {source: "Intermediate splits also attain the maximum", lean: "Crest.all_tied", module: "Crest.Ties", status: "proved"}
+    - {source: "Finite bound on the number of exceptions", lean: "Crest.exception_bound", module: "Crest.Ties", status: "proved"}
+    - {source: "Simultaneous ties at any fixed distance have density one", lean: "Crest.tie_density", module: "Crest.Density", status: "proved"}
+
+acknowledgements: "Lean and Mathlib"

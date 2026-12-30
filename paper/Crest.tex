@@ -1,0 +1,797 @@
+% XeLaTeX with Times New Roman, or pdfLaTeX.
+\documentclass[12pt,reqno,a4paper]{amsart}
+\usepackage{amsmath,amssymb,iftex,booktabs,pict2e}
+\usepackage[a4paper,textwidth=155mm,textheight=238mm,centering]{geometry}
+\ifXeTeX
+  \usepackage[no-math]{fontspec}
+  \IfFontExistsTF{Times New Roman}{
+    \setmainfont{Times New Roman}[SmallCapsFont={Times New Roman Bold}]}{}
+\else
+  \usepackage[T1]{fontenc}
+  \usepackage{mathptmx}
+\fi
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={The sharp gap and maximizing splits in bipartite slow coloring},
+ pdfauthor={Manas Agarwal (project director)},pdfsubject={Graph coloring games}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\setlength{\emergencystretch}{1.8em}
+\raggedbottom
+\allowdisplaybreaks[1]
+\newcommand{\scor}{\sigma}
+\newcommand{\ee}{\mathrm e}
+\newcommand{\lf}[1]{\lfloor #1\rfloor}
+\newcommand{\rf}[1]{\lceil #1\rceil}
+\newcommand{\dd}{\mathrm d}
+\begin{document}
+\title[Bipartite slow coloring]{The sharp gap and maximizing splits\\in bipartite slow coloring}
+\author[Manas Agarwal]{Manas Agarwal\quad\textnormal{(project director)}}
+\address{Independent researcher, United States}
+\email{2manasagarwal@gmail.com}
+\date{30 December 2026}
+\subjclass[2020]{Primary 05C57, Secondary 05C15, 05C35}
+\keywords{slow coloring, sum-color cost, complete bipartite graph, extremal graph}
+\thanks{Manas Agarwal directed this project. OpenAI Codex developed the proofs,
+wrote the Lean formalization and drafted the paper. Details appear in the final section.}
+
+\begin{abstract}
+Let $\scor(G)$ be the value of the slow-coloring game. We prove that
+$4n-\scor(K_{n,n})\sim(n\log^2 n/3)^{1/3}$, where the logarithm is natural.
+The proof compares the integer game with two functions of the larger
+part size and the difference of the part sizes. The least positive difference between
+the mark sizes is one. We show how this constraint determines the
+constant. We also prove that a balanced complete bipartite graph
+maximizes the score over bipartite graphs of given order. The gap
+$4n-\scor(K_{n,n})$ counts exactly the integers $0\le m<n$ for which
+the equal split is the unique maximizing split of $2m$. We formalize
+both the finite statements and the limit in Lean.
+\end{abstract}
+\maketitle
+
+\section{Two roles for the gap}
+
+In the slow-coloring game, Lister marks a nonempty set of uncolored
+vertices and scores its size. Painter gives a fresh color to a nonempty
+independent subset of the marked vertices. Play ends when all vertices
+are colored. Lister maximizes the total, and Painter minimizes it.
+Write $\scor(G)$ for this total under optimal play, also called the
+\emph{sum-color cost} of $G$. Set
+\[
+ S(x,y)=\scor(K_{x,y}),\qquad d(n)=4n-S(n,n).
+\]
+We allow zero part sizes, so $S(x,0)=x$. Two questions about this game
+turn out to have the same answer. How much less than $4n$ does Lister
+score on $K_{n,n}$? How often does every unequal split of an even
+number of vertices give a strictly smaller score than the equal split?
+
+\begin{theorem}\label{main}
+As $n\to\infty$,
+\[
+ d(n)\sim \left(\frac{n(\log n)^2}{3}\right)^{1/3}.
+\]
+Here and throughout, $\log$ denotes the natural logarithm.
+\end{theorem}
+
+\begin{theorem}\label{ext}
+Among bipartite graphs on $N$ vertices, $K_{\rf{N/2},\lf{N/2}}$
+attains the maximum score. Call $m$ isolated if the only split
+$x+y=2m$ with $S(x,y)=S(m,m)$ is $x=y=m$. Then
+\[
+  \#\{0\le m<n:m\text{ is isolated}\}=d(n).
+\]
+\end{theorem}
+
+Our convention counts $0$ as isolated. The uniqueness in the theorem
+concerns the two part sizes of complete bipartite graphs. For instance,
+$S(10,10)=36$ and $S(11,9)<36$, whereas on 200 vertices all eleven
+splits $(100+j,100-j)$ for $0\le j\le10$ attain the maximum of 386.
+
+Mahoney, Puleo and West~\cite[Theorem~5.2]{MPW} proved
+$S(x,y)\le x+y+2\sqrt{xy}$. In an earlier version~\cite[Section~5]{MPWa}
+they reported that $d(n)$ differed from $\sqrt n+\log_3n$ by at most
+two through $n=1500$. Their conjecture concerned the first-order
+estimate $S(n,n)\sim4n$. Wu proved it by showing that
+$S(x,y)\ge x+y+u(x)u(y)$, where $u(z)$ is the largest integer $j$
+with $j(j+1)/2\le z$ \cite[Theorem~5.4]{MPW}.
+
+An earlier preprint from this project~\cite{gap} established
+$d(n)=\Theta((n\log^2 n)^{1/3})$ and asked in Section~7 whether
+the normalized gap has a limit. Theorem~\ref{main} answers that question.
+The argument here is independent of the bounds in~\cite{gap}.
+That paper treats other aspect ratios as well. Here we use the
+symmetry of the diagonal to obtain a sharp constant.
+
+\subsection*{Why an exponential appears}
+Suppose the larger part has size $x$ and the smaller has size $x-q$.
+A mark of $u$ and $v$ vertices in the respective parts changes $q$
+either to $q-u$ or to $q+v$, before reordering. Measure the loss
+from twice the number of vertices. When $u=v+1$, the two possible
+losses at the next position acquire corrections $+1$ and $-1$.
+If a term $E$ in a comparison function grows exponentially in $q$,
+an increase from $E$ to $E+1$ in one direction corresponds to a
+decrease from $E$ to $E^2/(E+1)$ over the same distance in the other.
+The shortfall from a full unit is precisely $1/(E+1)$.
+We choose the scale of the main term so that changing $x$ pays
+this shortfall. The details must allow for every integer difference
+$u-v$ and for moves crossing the diagonal or the end of the
+exponential range.
+
+\section{Moving toward balance}\label{sec:bal}
+
+Let $F(x,y)=S(x,y)-x-y$ be the excess. It is nondecreasing in each
+argument, since Lister may play on an induced subgraph first.
+Painter may take a whole marked part. Indeed, taking a proper subset
+leaves a larger graph and cannot decrease the remaining score.
+For $x,y>0$, a mark meeting both parts can force positive excess.
+An optimal strategy may omit any initial turns marking a single part,
+because Painter can clear such a mark with no excess and Lister can
+play the residual strategy on the original graph. Hence
+\begin{equation}\label{game}
+ F(x,y)=\max_{\substack{1\le u\le x\\1\le v\le y}}
+       \min\{v+F(x-u,y),\,u+F(x,y-v)\}.
+\end{equation}
+This is the two-part recursion of~\cite[Section~5]{MPW}, after one
+charge per vertex has been removed. We have $F(x,0)=F(0,y)=0$.
+
+\begin{lemma}\label{move}
+The two marginal changes satisfy
+\begin{align}
+ F(x+1,y)&\le F(x,y)+1 &&(x\ge y),\label{far}\\
+ F(x,y+1)&\ge F(x,y)+1 &&(x>y).\label{near}
+\end{align}
+In particular, $F(x+1,y)\le F(x,y+1)$ when $x>y$.
+\end{lemma}
+\begin{proof}
+Induct simultaneously on $x+y$. For~\eqref{far} assume $y>0$ and
+take an optimal $(u,v)$ at $(x+1,y)$. If $v=1$, use the first
+reply and monotonicity. If $v\ge2$, both earlier bounds give
+\[
+ F(x+1,y-v)\le F(x,y-v+1).
+\]
+When $u=1$ the second reply now gives at most $1+F(x,y)$.
+Otherwise use the mark $(u-1,v-1)$ at $(x,y)$. Its first expression
+in~\eqref{game} is exactly one less than the original first expression.
+Its second is at least the original second expression minus one.
+This proves~\eqref{far}. If $y=0$, it holds directly.
+
+For~\eqref{near}, mark $(1,1)$ at $(x,y+1)$. It suffices that
+$F(x-1,y+1)\ge F(x,y)$. This is symmetry for $x=y+1$.
+Otherwise apply the two earlier inequalities at $(x-1,y)$.
+\end{proof}
+
+Define the deficit
+\[
+ D(x,y)=x+y-F(x,y)=2(x+y)-S(x,y).
+\]
+For $x\ge y$, increasing $x$ cannot decrease $D$ and increasing $y$
+up to $x$ cannot increase it. We shall use
+\begin{equation}\label{diag}
+ d(x)\le D(x,y)\le d(y)+x-y\quad(x\ge y),\qquad
+ d(x+1)=D(x+1,x).
+\end{equation}
+The first two bounds follow from Lemma~\ref{move} and monotonicity
+of $F$, respectively. For the identity, \eqref{near} gives one direction.
+For the other, at $(x+1,x+1)$ take the reply clearing
+the larger mark, of size $u$ say, with $u\ge v$.
+By~\eqref{near},
+\[
+ v+F(x+1-u,x+1)\le v+F(x,x+1)-(u-1)
+                  \le 1+F(x+1,x).
+\]
+Thus $d(0)=0$ and $d(x+1)-d(x)\in\{0,1\}$. In particular $D\ge0$.
+By symmetry, $D(x,y)\ge d(x)$ also when $y>x$.
+
+For $x,y>0$ rewrite~\eqref{game} with $e=u-v$ as
+\begin{equation}\label{Dgame}
+ D(x,y)=\min_{u,v}\max\{D(x-u,y)+e,\,D(x,y-v)-e\},
+\end{equation}
+where the same mark sizes are allowed. We call the two replies
+inward and outward when $x\ge y$, even if the first crosses the diagonal.
+
+\begin{lemma}\label{terr}
+If $1\le y\le x$ and $d(y)=d(x)$, then $D(x,y-1)=d(x)$.
+\end{lemma}
+\begin{proof}
+The assertion starts at $y=x$ by~\eqref{diag}. Proceed downwards
+as long as $d(y)=d(x)$. Suppose $D(x,y)=d(x)=d(y)$.
+For an optimal mark in~\eqref{Dgame}, the first child has deficit
+at least $d(y)$, so $e\le0$. The second child then has deficit at
+most $d(x)$. Since $v\ge1$,
+\[
+ d(x)\le D(x,y-1)\le D(x,y-v)\le d(x).
+\]
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{ext}]
+Adding edges restricts Painter's replies and cannot reduce the score.
+Complete any given bipartition, then balance the sizes a vertex at
+a time by Lemma~\ref{move}. This proves maximality.
+If $d(m+1)>d(m)$, every unequal split of $2m$ has deficit at
+least $d(m+1)$, so $m$ is isolated. Conversely, for $m>0$, equality
+$d(m+1)=d(m)$ gives $D(m+1,m-1)=d(m)$ by Lemma~\ref{terr}.
+For $m=0$ we have $d(1)=1$. The indicator of isolation is therefore
+$d(m+1)-d(m)$. Summing gives the formula.
+\end{proof}
+
+\begin{corollary}\label{density}
+For a fixed integer $B\ge0$, the proportion of $m$ for which all the splits
+$(m+j,m-j)$, $0\le j\le B$, maximize the score tends to one.
+More precisely, among $B\le m<N+B$ the number of exceptions is at
+most $2B\,d(N+2B)$.
+\end{corollary}
+\begin{proof}
+Write $i=m-B$. If $d(i)=d(i+2B)$, then $D(i+2B,i)=d(i+2B)$
+by Lemma~\ref{terr} and monotonicity (directly when $i=0$).
+All intermediate splits tie by Lemma~\ref{move}. Hence the number
+of exceptions is at most
+\[
+ \sum_{i=0}^{N-1}\big(d(i+2B)-d(i)\big)
+ =\sum_{i=0}^{2B-1}\big(d(N+i)-d(i)\big)\le2B\,d(N+2B).
+\]
+Apply Theorem~\ref{main}.
+\end{proof}
+
+\section{The scale and its changes}\label{sec:scale}
+
+For the rest of the proof write $x\ge y$ and $q=x-y$.
+One useful estimate follows from the product bound of~\cite{MPW}.
+For completeness, $F(x,y)\le px+y/p$ for each $p>0$.
+Induct in~\eqref{game}, using the first reply when $pu\ge v$
+and the second otherwise. Taking $p=(x+y)/(2x)$ for $x>0$ yields
+\begin{equation}\label{square}
+ D(x,y)\ge\frac{q^2}{2(x+y)}\ge\frac{q^2}{4x}.
+\end{equation}
+
+Choose $s\ge0$ uniquely by $X(s)=x$, and set
+\begin{equation}\label{clock}
+ X(s)=\tfrac13s\ee^{3s},\quad w=\ee^{-s},\quad
+ P=P(s)=s\ee^s,\quad U=U(s)=s\ee^{2s}.
+\end{equation}
+We have $P=3w^2x=wU$ and $U=3wx$, so $w^2 U=s$.
+The role of $U$ is to mark the end of the exponential range.
+The exponential $\exp(w^2q)$ has slope $w$ there.
+A change of one unit in $x$ changes $P$ by about $w^2$ and $U$
+by about $2w$. To see why these scales fit, an exponential of rate
+$w^2$ needs a distance $w^{-2}\log(1+1/E)$ to grow from $E$ to $E+1$.
+Over this distance the change in $P$ is about $\log(1+1/E)$, which
+is asymptotic to the shortfall $1/(E+1)$ as $E$ grows. At a slope
+$g$ in the outer range, the corresponding test reduces to the square
+$w^2-2wg+g^2$. The term $-2wg$ is due to the motion of $U$.
+Inequality~\eqref{budget} makes this calculation precise. We shall prove
+\begin{equation}\label{target}
+  (1-20\eta)P-O_\eta(1)\le d(x)\le(1+100\eta)P+O_\eta(1)
+\end{equation}
+for every sufficiently small positive $\eta$.
+The auxiliary constants will depend only on $\eta$.
+
+When $X(t)=x-u$ we write $P_-=P(t)$, $U_-=U(t)$ and
+$w_-=\ee^{-t}$. The following estimates specify how short a move
+must be for the preceding approximations to hold uniformly.
+
+\begin{lemma}\label{time}
+Let $0<\rho\le1$, $\rho s\ge100$ and $0\le u\le \rho x/100$. Then
+\begin{align}
+ w^2u&\le P-P_-\le(1+\rho)w^2u, &
+ 2wu&\le U-U_-\le(2+\rho)wu,\label{der}\\
+ w&\le w_-\le 2w, &
+ w_--w&\le\rho w^4u,\label{dw}\\
+ (w_-^2-w^2)U&\le24w^3u, &
+ s-t&\le 6w^3u.\label{dww}
+\end{align}
+\end{lemma}
+\begin{proof}
+Put $z=1-\exp(t-s)$. Then $0\le z\le u/x\le\rho/100$,
+since $X(t)/X(s)=(t/s)(1-z)^3$. Hence $s-t\le2z$
+and $w_-\le(1+\rho/50)w$. Regard $P,U,w$ as functions of $X$
+along the interval from $t$ to $s$. At a parameter $r$ in this
+interval, with $w_r=\ee^{-r}$, the derivatives are
+\[
+ \frac{\dd P}{\dd X}=\left(1+\frac{2}{1+3r}\right)w_r^2,\quad
+ \frac{\dd U}{\dd X}=\left(2+\frac{1}{1+3r}\right)w_r,\quad
+ \frac{\dd w}{\dd X}=-\frac{3w_r^4}{1+3r}.
+\]
+Here $r\ge s-1$ and $1+3r\ge 2s$. Thus the mean value theorem
+gives~\eqref{der} and $w_--w\le 2w^4u/s$, which implies~\eqref{dw}.
+Multiplication by $(w_-+w)U\le3s/w$ gives the first bound
+in~\eqref{dww}. The second follows from $s-t\le2u/x$.
+\end{proof}
+
+The comparisons below are inductions on $x+y$. In either induction
+we may assume that $s$ exceeds any prescribed constant depending
+on the parameters. The remaining positions form a finite set,
+so increasing the additive constant covers them. Each step
+uses just one smaller position for a lower bound, or one smaller
+position per possible reply for an upper bound. Thus the additive
+constant is unchanged throughout the induction.
+
+\section{Painter's lower bound on the deficit}
+
+Fix $0<\eta\le 10^{-4}$. Put
+\[
+ a=1-20\eta,\quad b=1-\eta,\quad C=1+\frac{2000}{\eta b},
+ \qquad \lambda=bw^2,\quad T=C\ee^{bs}.
+\]
+The inequalities $a(1+\eta)\le b(1-10\eta)$ and $wT\to0$
+give room for the two estimates below. Define
+\begin{equation}\label{lower}
+ A(s,q)=aP+
+ \begin{cases}
+ C\exp(\lambda q), & q\le U,\\
+ T+w(q-U), & q\ge U.
+ \end{cases}
+\end{equation}
+The two expressions agree at $U$. We first isolate the step
+that uses the fact that the marks are integers.
+
+\begin{lemma}\label{integer}
+Suppose $E\ge1$, $e\ge1$, $z,r\ge0$ and
+$E(\ee^z-1)+r\le e$. Then
+\[
+ E(1-\ee^{-z})+\tfrac14r\le e-\frac{e}{E+1}.
+\]
+\end{lemma}
+\begin{proof}
+Put $h=E(\ee^z-1)$. The function $f(h)=Eh/(E+h)$ is concave
+for $h\ge0$, with $f(1)=E/(E+1)$ and
+$f'(1)=E^2/(E+1)^2\ge1/4$. The left hand side is at most
+$f(1)+f'(1)(h+r-1)$. Since $e\ge1$ and $f'(1)\le f(1)$,
+this is at most $ef(1)$.
+\end{proof}
+
+\begin{lemma}\label{painter}
+For some $K$ depending on $\eta$ and all $x\ge y$,
+\[
+ D(x,y)\ge A(s,q)-K .
+\]
+\end{lemma}
+\begin{proof}
+Choose $K\ge0$ as at the end of Section~\ref{sec:scale}.
+Assume $s$ large enough that $\eta s\ge100$, $w\le\eta/2000$
+and $wT\le\eta/100$. In particular $T\le P$. If $q\ge2U$, then
+\[
+ A(s,q)\le P+wq\le\tfrac32wq\le q^2/(4x).
+\]
+Use~\eqref{square}. If $q<2U$, we have $A(s,q)\le3P\le x$
+and $y>0$. Take an optimal mark in~\eqref{Dgame} and put $e=u-v$.
+If
+\[
+ A(s,q+v)-A(s,q)\ge e,
+\]
+the outward reply proves the claim by induction. This includes
+$e\le0$. If $e\ge A(s,q)$ the inward reply suffices since $D\ge0$.
+We may therefore assume
+\begin{equation}\label{block}
+ 1\le e\le A(s,q),\qquad A(s,q+v)-A(s,q)\le e.
+\end{equation}
+
+Each one-sided slope of the second term of $A$ for $q\ge0$ is at least
+$C\lambda$, since $T\lambda\le w/4$. Hence $C\lambda v\le e$,
+so $C\lambda u\le2e\le 6P=18w^2 x$. In particular
+$u\le\eta x/100$. Apply Lemma~\ref{time} with $\rho=\eta$.
+If $u\le q$, the induction hypothesis gives
+$D(x-u,y)\ge A(t,q-u)-K$. If $u>q$, use
+$D(x-u,y)\ge d(x-u)$ and apply induction at $(x-u,x-u)$.
+It is enough in both cases to prove
+\begin{equation}\label{inward}
+ A(s,q)-A(t,\max\{q-u,0\})\le e.
+\end{equation}
+
+\subsection*{In the linear range}
+Suppose $q\ge U$. Write $T_-=C\exp(bt)$. For every real $z$,
+\[
+ A(t,z)\ge aP_-+T_-+w(z-U_-).
+\]
+Indeed, the outer slope is $w_-\ge w$ and the inner slope at
+$U_-$ is $bw_-^2 T_-\le 4w^2T\le w$.
+Also $T-T_-\le T(s-t)\le \eta w^2u$ by~\eqref{dww}.
+The left hand side of~\eqref{inward} is at most
+\begin{align*}
+ a(P-P_-)+T-T_-+w(u-U+U_-)
+ &\le wu+\big(a(1+\eta)+\eta-2\big)w^2u\\
+ &\le wu-w^2u\le \frac{wu}{1+w}.
+\end{align*}
+This is at most $e$ since $wv\le e$ by~\eqref{block}.
+
+\subsection*{In the exponential range}
+Suppose $0\le q\le U$. Write $E=C\exp(\lambda q)$ and
+$j=\min\{v,U-q\}$. With $r=w(v-j)$, \eqref{block} gives
+\begin{equation}\label{paid}
+ E(\ee^{\lambda j}-1)+r\le e,\qquad E\lambda v\le e.
+\end{equation}
+The second inequality uses $E\lambda\le w/4$.
+Apply Lemma~\ref{integer} with $z=\lambda j$. Replacing $j$ by
+$u=j+(v-j)+e$ in the exponential loss adds at most
+$E\lambda(v-j+e)\le r/4+E\lambda e$. Consequently
+\begin{equation}\label{fraction}
+ E(1-\ee^{-\lambda u})\le e-\frac{e}{E+1}+E\lambda e.
+\end{equation}
+
+By~\eqref{der}, $U-U_-\le u$. Thus
+$0\le\max\{q-u,0\}\le U_-$. As $w_-\ge w$, the exponential
+at the child is at least $E\exp(-\lambda u)$.
+Combining~\eqref{der} and~\eqref{fraction}, it remains to show
+\[
+ (1-10\eta)\lambda u+E\lambda e\le\frac{e}{E+1}.
+\]
+We have $\eta E\ge1$ and $\lambda E^2\le(wT)^2\le\eta$.
+By~\eqref{paid}, $E\lambda u\le(1+\eta)e$. Multiplying the last
+display by $E$, its left side is therefore at most
+$((1-10\eta)(1+\eta)+\eta)e\le(1-\eta)e$, while its right side is
+at least $(1-\eta)e$. This proves~\eqref{inward} and the lemma.
+\end{proof}
+
+\section{Lister's upper bound on the deficit}\label{sec:upper}
+
+Keep $0<\eta\le10^{-4}$. Choose $0<c\le\eta/1000$,
+an integer $M\ge100$ with $\eta M\ge2$, and $k,\theta>0$ satisfying
+\begin{equation}\label{params}
+ 1000kM^2\le c^3,\qquad \theta\le\eta k/1000.
+\end{equation}
+In particular $1000k\le c$ and $1000kM\le c^2$.
+Here $M$ will be a fixed difference between the numbers of marks.
+Define
+\begin{align}
+ \alpha&=1+100\eta,\qquad H=c\ee^4,\qquad E(s,q)=c\exp(w^2q),\notag\\
+ R(s,r)&=c\ee^s+cwr+kw^3r^2,\label{ramp}\\
+ B(s,q)&=\alpha P+\phi(s,q),\qquad
+ \phi(s,q)=
+ \begin{cases}
+  \max\{H,E(s,q)\},&q\le U,\\
+  R(s,q-U),&q>U .
+ \end{cases}\label{upper}
+\end{align}
+For $s>4$, the two formulas for $\phi$ have the same value
+and slope at $U$. The constant portion near zero allows the mark
+$(1,1)$ even when the position is almost balanced. We use
+\begin{equation}\label{major}
+ H\le 1/2000,\qquad \phi(s,q)\le\max\{H,E(s,q)\}.
+\end{equation}
+Indeed, for $r\ge0$, $E(s,U+r)=(c/w)\exp(w^2r)$, and
+$\exp(z)\ge1+z+z^2/4$ for $z\ge0$ follows by squaring $1+z/2$.
+
+\begin{lemma}\label{lister}
+For some $K$ depending on $\eta$ and all $x\ge y$,
+\[
+ D(x,y)\le B(s,q)+K .
+\]
+\end{lemma}
+
+\begin{proof}
+We again induct on $x+y$, absorbing bounded $s$ into $K$.
+We may suppose
+\begin{equation}\label{large}
+ \theta s\ge3000,\quad ks\ge100,\quad
+ w\le\eta/1000,\quad wM\le c/1000.
+\end{equation}
+If $q=0$ use $D(x,x)=D(x,x-1)$ and
+$\phi(s,1)=\phi(s,0)=H$. If $kw^3 q\ge8$, then
+$kw^3U=ksw\le1$, so $r=q-U\ge q/2$ and $kw^3r^2\ge q$.
+Thus $\phi(s,q)\ge H+q$. By~\eqref{diag} it suffices to apply
+induction at $(y,y)$, using $P$ increasing and $\phi(t,0)=H$
+for all $t\ge0$.
+
+We are left with $q\ge1$ and $kw^3q\le8$.
+This implies $q\le x/2$ since $kw^3x=ks/3$. We will choose
+integers $1\le v\le u\le q$ with $w^2u\le6$.
+They give legal moves, since $w^2x/2=s/(6w)\ge6$.
+Also $u/x\le18w/s\le\theta/100$, so Lemma~\ref{time} applies
+with $\rho=\theta$. In particular $t\ge4$ by~\eqref{dww}.
+By induction and~\eqref{Dgame}, with $e=u-v$ it suffices to have
+\begin{align}
+ \phi(s,q+v)-\phi(s,q)&\le e,\label{out}\\
+ \phi(t,q-u)+e&\le \phi(s,q)+\alpha w^2u.\label{in}
+\end{align}
+The last term in~\eqref{in} uses the lower estimate on $P-P_-$.
+
+\subsection*{Bids up to the transition}
+For $0\le z\le U$ we have
+\begin{align}
+ 0\le(w_-^2-w^2)z&\le24w^3u\le\min\{1/2,w^2u\},\label{drift}\\
+ E(t,z)&\le E(s,z)+48cw^2u.\label{change}
+\end{align}
+The first line follows from~\eqref{dww}. For the second, use
+$\exp(h)\le1+2h$ for $0\le h\le1/2$ and $E(s,z)\le c/w$.
+
+Suppose first that $q\le U$. If $w^2q\le2$, choose $u=v=1$.
+The exponent on each reply is at most 4 by~\eqref{drift}.
+Thus both replies stay on the constant portion.
+
+If $w^2q>2$ and $E=E(s,q)\le1/16$, choose
+$v=\rf{1/w^2}$ and $u=v+1$. Then $1\le w^2u\le2$,
+$u\le q$ and $w^2v\le3/2$. By~\eqref{major},
+$\phi(s,q+v)\le\max\{H,E\exp(3/2)\}\le1$.
+Also $w_-^2(q-u)\le w^2 q$ by~\eqref{drift}, so
+$\phi(t,q-u)\le\phi(s,q)$. This gives both required bounds.
+
+In the remaining case $E\ge1/16$, set
+\[
+ h=\log(1+1/E),\qquad v=\lf{h/w^2},\qquad u=v+1 .
+\]
+Here $w^2\le 1/(E+1)\le h\le4$, since $E\le c/w$
+and $\log(1+z)\ge z/(1+z)$ for $z\ge0$. Hence $v\ge1$
+and $w^2u\le5$. Also $w^2q\ge5$ since $c\ee^5<1/16$.
+The outward increase is at most one by~\eqref{major} and
+$E\ee^h=E+1$. For the inward move use
+\[
+ E(s,q-u)\le E\ee^{-h}=E-1+\frac1{E+1}
+ =\frac{E^2}{E+1}\ge\frac1{272}\ge H.
+\]
+The common upper bound on $E(s,q-u)$ and $H$, together
+with~\eqref{change}, gives
+\[
+ \phi(t,q-u)+1\le E+\frac1{E+1}+48cw^2u
+           \le E+\alpha w^2u .
+\]
+This proves~\eqref{in} even if the outward move leaves this region.
+
+\subsection*{Two estimates beyond the transition}
+For $q\ge U$ let
+\[
+ r=q-U,\qquad g=cw+2kw^3r .
+\]
+Then $cw\le g\le20$ by $kw^3q\le8$. For the outward move
+the increase is exactly $gv+kw^3v^2$. For the inward move, if
+$u\le r$ we claim
+\begin{equation}\label{quadratic}
+ \phi(t,q-u)+gu\le \phi(s,q)+kw^3u^2+
+                   \big((2+\eta)wg+\eta g^2\big)u.
+\end{equation}
+Indeed, let $d=U-U_-$, so $0\le d\le(2+\theta)wu\le u$.
+The new argument $z=r+d-u$ lies in $[0,r]$. At fixed $s$,
+\[
+ R(s,z)\le R(s,r)+g(d-u)+kw^3u^2.
+\]
+By~\eqref{dw}, $w_-^3-w^3\le7\theta w^6u$. Since the constant
+term of $R$ decreases, the increase from changing $s$ to $t$
+is at most
+\[
+ R(t,z)-R(s,z)\le\theta(cw^4r+7kw^6r^2)u
+                     \le\eta g^2u.
+\]
+For the last inequality write $a_0=cw$, $a_1=kw^3r$.
+Then $(\theta/k)(a_0a_1+7a_1^2)\le\eta(a_0+2a_1)^2$
+by~\eqref{params}. This proves~\eqref{quadratic}.
+
+If $u\ge r$, the inward move can cross the transition. In that
+case we claim
+\begin{equation}\label{crossing}
+ \phi(t,q-u)+gu\le\phi(s,q)+\tfrac34cw^3u^2+48cw^2u.
+\end{equation}
+Now $w^2(q-u)\ge s-6\ge4$, so $E(s,q-u)\ge H$.
+Use~\eqref{major} and~\eqref{change} to bound the new term by
+$E(s,q-u)+48cw^2u$. The inequality
+$\exp(-h)\le1-h+3h^2/4$ for $h\ge0$ follows by multiplying the
+right side by $1+h+h^2/4\le\exp(h)$. It gives
+\[
+ E(s,q-u)\le c\ee^s+cw(r-u)+\tfrac34cw^3(r-u)^2 .
+\]
+Subtracting this upper bound from
+$R(s,r)-gu+\tfrac34cw^3u^2$ leaves
+$(3c/4-k)w^3 r(2u-r)\ge0$, as needed.
+
+\subsection*{Rounding the exterior marks}
+We choose $e=1$ or $M$ and take
+\begin{equation}\label{round}
+ v=\lf{e/g}-1,\quad u=v+e,\qquad
+ g(v+1)\le e\le g(v+2).
+\end{equation}
+We use $e=1$ only for $g\le2cw$. Thus $e\ge2g$ in both cases
+and $v\ge1$. Also $gu\le M(1+g)\le21M$. This gives
+$w^2u\le21wM/c\le1$ and $u\le q$ since $w^2q\ge s$.
+Leaving one unit before rounding ensures~\eqref{out}, because
+\[
+ kw^3v^2\le kw^3 M^2/g^2\le g,
+ \qquad gv\le e-g.
+\]
+
+If $g\le2cw$, set $e=1$. We have $g\le w/1000$ and
+$1/2\le1-g\le gu\le1$. Consequently
+\[
+ 1\le gu+\tfrac1{10}w^2u,\qquad
+ \tfrac34cw^3u^2\le\tfrac34w^2u .
+\]
+For the first inequality, $g^2\le w^2/10^6$ and $gu\ge1/2$
+give $g\le w^2u/10$. The final term of either~\eqref{quadratic}
+or~\eqref{crossing} is at most $w^2u/10$, and $k\le3c/4$.
+Adding these bounds proves~\eqref{in}.
+
+For $g\ge2cw$ choose $e=M$. Now $2kw^2r\ge c$, so
+$w^2r\ge1\ge w^2u$ and~\eqref{quadratic} applies. We have
+\begin{equation}\label{saving}
+ kw^3u^2\le\eta w^2u,\qquad
+ gu-M\ge g(M-2)\ge\frac{(1-\eta)g^2}{1+g}u.
+\end{equation}
+The first bound follows from $kwu\le21kM/c\le\eta$.
+The other two follow from~\eqref{round}, $gu\le M(1+g)$
+and $\eta M\ge2$. To finish~\eqref{in} we need
+\begin{equation}\label{budget}
+ (2+\eta)wg+\eta g^2
+     \le(1+99\eta)w^2+\frac{(1-\eta)g^2}{1+g}.
+\end{equation}
+For $g\le\eta$, use $(1-\eta)/(1+g)\ge1-2\eta$.
+The resulting right side minus the left side is
+\[
+ (1-4\eta)(w-g)^2+\tfrac\eta4\big((2g-9w)^2+331w^2\big)\ge0 .
+\]
+For $\eta\le g\le20$, $w\le g/1000$ makes the left side
+at most $g^2/25$, which the last term on the right already covers.
+Combining~\eqref{quadratic}, \eqref{saving} and~\eqref{budget}
+gives~\eqref{in}. This completes the induction.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{main}]
+At $q=0$ the added terms in~\eqref{lower} and~\eqref{upper}
+are constants. Lemmas~\ref{painter} and~\ref{lister} prove
+\eqref{target}. First let $x\to\infty$, then let $\eta$ decrease
+to zero. This gives $d(x)/P\to1$. Finally
+\[
+ P^3=3s^2x,\qquad \log x=3s+\log s-\log 3 .
+\]
+Thus $d(x)^3/(x\log^2x)\to1/3$, as claimed.
+\end{proof}
+
+\section{Ties at small orders and verification}
+
+Let $b(m)$ be the largest $j$ with $0\le j\le m$ for which
+$S(m+j,m-j)=S(m,m)$. Figure~\ref{fig} shows the sharp drops
+to zero that count in Theorem~\ref{ext}. The first ten isolated
+values look like the triangular numbers. The next
+is 56, one more than the next triangular number. By Theorems~\ref{main} and~\ref{ext} the count of isolated values below $n$
+is $o(\sqrt n)$, whereas the count of triangular numbers is asymptotic
+to $\sqrt{2n}$.
+
+\newpage
+\begin{figure}[ht]
+\centering\footnotesize
+\setlength{\unitlength}{1pt}
+\begin{picture}(397,98)
+\linethickness{0.35pt}
+\put(12,16){\line(1,0){375}}
+\put(12,16){\line(0,1){70}}
+\put(6,16.0){\makebox(0,0){$0$}}
+\put(6,33.0){\makebox(0,0){$2$}}
+\put(6,50.0){\makebox(0,0){$4$}}
+\put(6,67.0){\makebox(0,0){$6$}}
+\put(6,84.0){\makebox(0,0){$8$}}
+\put(16.6,6){\makebox(0,0){$0$}}
+\put(63.0,6){\makebox(0,0){$8$}}
+\put(109.4,6){\makebox(0,0){$16$}}
+\put(155.8,6){\makebox(0,0){$24$}}
+\put(202.2,6){\makebox(0,0){$32$}}
+\put(248.6,6){\makebox(0,0){$40$}}
+\put(295.0,6){\makebox(0,0){$48$}}
+\put(341.4,6){\makebox(0,0){$56$}}
+\put(26.6,16){\rule{3.2pt}{8.5pt}}
+\put(38.2,16){\rule{3.2pt}{8.5pt}}
+\put(44.0,16){\rule{3.2pt}{8.5pt}}
+\put(55.6,16){\rule{3.2pt}{17.0pt}}
+\put(61.4,16){\rule{3.2pt}{17.0pt}}
+\put(67.2,16){\rule{3.2pt}{8.5pt}}
+\put(78.8,16){\rule{3.2pt}{17.0pt}}
+\put(84.6,16){\rule{3.2pt}{17.0pt}}
+\put(90.4,16){\rule{3.2pt}{17.0pt}}
+\put(96.2,16){\rule{3.2pt}{8.5pt}}
+\put(107.8,16){\rule{3.2pt}{25.5pt}}
+\put(113.6,16){\rule{3.2pt}{25.5pt}}
+\put(119.4,16){\rule{3.2pt}{25.5pt}}
+\put(125.2,16){\rule{3.2pt}{17.0pt}}
+\put(131.0,16){\rule{3.2pt}{8.5pt}}
+\put(142.6,16){\rule{3.2pt}{34.0pt}}
+\put(148.4,16){\rule{3.2pt}{34.0pt}}
+\put(154.2,16){\rule{3.2pt}{25.5pt}}
+\put(160.0,16){\rule{3.2pt}{25.5pt}}
+\put(165.8,16){\rule{3.2pt}{17.0pt}}
+\put(171.6,16){\rule{3.2pt}{8.5pt}}
+\put(183.2,16){\rule{3.2pt}{42.5pt}}
+\put(189.0,16){\rule{3.2pt}{42.5pt}}
+\put(194.8,16){\rule{3.2pt}{34.0pt}}
+\put(200.6,16){\rule{3.2pt}{34.0pt}}
+\put(206.4,16){\rule{3.2pt}{25.5pt}}
+\put(212.2,16){\rule{3.2pt}{17.0pt}}
+\put(218.0,16){\rule{3.2pt}{8.5pt}}
+\put(229.6,16){\rule{3.2pt}{51.0pt}}
+\put(235.4,16){\rule{3.2pt}{51.0pt}}
+\put(241.2,16){\rule{3.2pt}{42.5pt}}
+\put(247.0,16){\rule{3.2pt}{42.5pt}}
+\put(252.8,16){\rule{3.2pt}{34.0pt}}
+\put(258.6,16){\rule{3.2pt}{25.5pt}}
+\put(264.4,16){\rule{3.2pt}{17.0pt}}
+\put(270.2,16){\rule{3.2pt}{8.5pt}}
+\put(281.8,16){\rule{3.2pt}{59.5pt}}
+\put(287.6,16){\rule{3.2pt}{51.0pt}}
+\put(293.4,16){\rule{3.2pt}{51.0pt}}
+\put(299.2,16){\rule{3.2pt}{51.0pt}}
+\put(305.0,16){\rule{3.2pt}{42.5pt}}
+\put(310.8,16){\rule{3.2pt}{42.5pt}}
+\put(316.6,16){\rule{3.2pt}{34.0pt}}
+\put(322.4,16){\rule{3.2pt}{25.5pt}}
+\put(328.2,16){\rule{3.2pt}{17.0pt}}
+\put(334.0,16){\rule{3.2pt}{8.5pt}}
+\put(345.6,16){\rule{3.2pt}{68.0pt}}
+\put(351.4,16){\rule{3.2pt}{59.5pt}}
+\put(357.2,16){\rule{3.2pt}{59.5pt}}
+\put(363.0,16){\rule{3.2pt}{51.0pt}}
+\put(368.8,16){\rule{3.2pt}{51.0pt}}
+\put(374.6,16){\rule{3.2pt}{51.0pt}}
+\put(380.4,16){\rule{3.2pt}{42.5pt}}
+\put(16.6,16){\circle*{3}}
+\put(22.4,16){\circle*{3}}
+\put(34.0,16){\circle*{3}}
+\put(51.4,16){\circle*{3}}
+\put(74.6,16){\circle*{3}}
+\put(103.6,16){\circle*{3}}
+\put(138.4,16){\circle*{3}}
+\put(179.0,16){\circle*{3}}
+\put(225.4,16){\circle*{3}}
+\put(277.6,16){\circle*{3}}
+\put(341.4,16){\circle*{3}}
+\put(23,88){\makebox(0,0)[l]{$b(m)$}}
+\put(386,6){\makebox(0,0){$m$}}
+\end{picture}
+\caption{Largest shift preserving the maximum for $0\le m<64$.
+Dots on the axis denote isolated values.}\label{fig}
+\end{figure}
+
+The program \texttt{verify.py} computes all complete bipartite
+scores through 800 vertices. For each position, merge the two
+decreasing lists of scores $S(x-u,y)$ and $S(x,y-v)$. At each
+threshold $h$ reached by the merge, use the largest $u$ and $v$
+for which both child scores are at least $h$, when both exist.
+The best $u+v+h$ gives the value because the smaller child score
+of any optimal mark occurs as a threshold. It compares
+this algorithm with all two-sided marks through 60 vertices, and
+with the recursion over all nonempty marks and all nonempty
+independent replies on labelled vertices through 10 vertices.
+
+The asymptotic equivalent is a poor numerical approximation
+at these orders. At $m=100$ the gap is 14 and the leading term
+is about 8.91. At $m=300$ they are 22 and 14.82.
+The proof allows very large additive constants in~\eqref{target}.
+Determining a useful second term remains open here.
+
+\subsection*{Formal statements}
+The \href{https://github.com/lostden/slow-coloring-sharp-gap/tree/v1.0.0}{companion repository}
+uses Lean 4.35.0 and Mathlib. In the namespace \texttt{Crest},
+\texttt{Win} records a guaranteed excess and \texttt{Exact} specifies
+the total score. Theorem \texttt{recurrence} identifies the latter
+with the usual rules of the game. The theorems \texttt{model\_value}
+and \texttt{Bip.exact} identify $S$ with the vertex game for every
+choice of two parts.
+
+Theorem~\ref{main} is \texttt{sharp\_limit}, stated as convergence
+of the cubed ratio to $1/3$. The Lean proof of Lemma~\ref{time}
+uses the identities for $s-t(1-z)^j$ with $j=1,2,3$ in place of
+differentiation. Theorems \texttt{bipartite\_max} and
+\texttt{count\_identity} give Theorem~\ref{ext}.
+Corollary~\ref{density} uses \texttt{all\_tied},
+\texttt{exception\_bound} and \texttt{tie\_density}.
+No computed scores enter the proof.
+
+\subsection*{Research process}
+Manas Agarwal set the objective and directed the project.
+OpenAI Codex (GPT-6) identified the questions, searched the
+literature, developed the arguments, wrote the program and the
+Lean proofs, and drafted this paper. The Lean code for the
+game and its recursion adapts the library from~\cite{gap}.
+
+\begin{thebibliography}{9}
+\raggedright
+\bibitem{gap}
+M.~Agarwal (project director), \emph{The order of the gap in balanced
+bipartite slow coloring}, preprint and Lean formalization, 2026.
+\href{https://github.com/lostden/slow-coloring-gap/releases/tag/v1.0.0}{Version 1.0.0}.
+
+\bibitem{MPW}
+T.~Mahoney, G.~J.~Puleo and D.~B.~West, Online sum-paintability:
+the slow-coloring game, \emph{Discrete Math.} \textbf{341} (2018),
+1084--1093. \href{https://doi.org/10.1016/j.disc.2018.01.001}{doi:10.1016/j.disc.2018.01.001}.
+Theorem numbers refer to the \href{https://dwest.web.illinois.edu/pubs/slowcol.pdf}{authors' manuscript}.
+
+\bibitem{MPWa}
+T.~Mahoney, G.~J.~Puleo and D.~B.~West, \emph{Online paintability:
+the slow-coloring game}, \href{https://arxiv.org/abs/1507.06513v2}{arXiv:1507.06513v2},
+Section~5, p.~15. This version contains the earlier numerical comparison.
+
+\end{thebibliography}
+\end{document}
